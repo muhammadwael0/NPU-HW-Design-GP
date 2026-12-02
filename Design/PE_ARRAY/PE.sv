@@ -5,7 +5,7 @@ module PE #(
 )(
     // Clock and reset
     input wire logic clk,                          // Rising-edge clock
-    input wire logic rst_n,                        // Active-low asynchronous reset
+    input wire logic rst_n,                        // Active-low synchronous reset
 
     // Input operands
     input wire logic [DATA_WIDTH-1:0] I,           // Activation input
@@ -15,8 +15,9 @@ module PE #(
 
     // Operation control
     input wire logic mux_sel,                      // 0: Multiply-Accumulate, 1: Accumulate C
-    input wire logic [PSUM_WIDTH-1:0] C,           // External partial sum input
+    input wire logic [PSUM_WIDTH-1:0] P_in,        // External partial sum input
     input wire logic P_EN,                         // Partial sum register enable
+    input wire logic P_out_flush,                  // Flush P reg
 
     // Accumulation output
     output wire logic [PSUM_WIDTH-1:0] P_out       // Accumulated partial sum
@@ -28,13 +29,16 @@ module PE #(
     // Enable I, W, P registers when explicitly enabled and when there is no zero 
     wire logic i_en = ~is_eqz & I_EN;
     wire logic w_en = ~is_eqz & W_EN;
-    wire logic p_en = ~p_r2 & P_EN;
+    wire logic p_en = P_EN & (mux_sel | ~p_r2);     // zero_gating only works with mode 0
+
+    // Flush P reg
+    wire logic rst_p = P_out_flush | ~rst_n;
 
     // Pipeline registers for zero detection
     logic p_r1, p_r2;
 
-    always_ff @(posedge clk or negedge rst_n) begin
-        if (!rst_n) begin
+    always_ff @(posedge clk) begin
+        if (~rst_n) begin
             p_r1 <= 1'b0;
             p_r2 <= 1'b0;
         end
@@ -54,11 +58,11 @@ module PE #(
     wire logic [47:0] dsp_p;
 
     // Unsigned operand extension
-    wire logic [29:0] dsp_a = {{(30-DATA_WIDTH){1'b0}}, I};
+    wire logic [29:0] dsp_a = {3'b111, {(27-DATA_WIDTH){1'b0}}, I};
     wire logic [17:0] dsp_b = {{(18-DATA_WIDTH){W[DATA_WIDTH-1]}}, W};
 
     // C input extension
-    wire logic [47:0] dsp_c = {{(48-PSUM_WIDTH){C[PSUM_WIDTH-1]}}, C};
+    wire logic [47:0] dsp_c = {{(48-PSUM_WIDTH){P_in[PSUM_WIDTH-1]}}, P_in};
 
     assign P_out = dsp_p[PSUM_WIDTH-1:0];
 
@@ -133,7 +137,7 @@ module PE #(
         .RSTD(~rst_n),
         .RSTINMODE(~rst_n),
         .RSTM(~rst_n),
-        .RSTP(~rst_n),
+        .RSTP(rst_p),
 
         // Output
         .P(dsp_p)
