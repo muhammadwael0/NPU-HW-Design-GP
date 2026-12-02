@@ -10,13 +10,11 @@ module PE #(
     // Input operands
     input wire logic [DATA_WIDTH-1:0] I,           // Activation input
     input wire logic [DATA_WIDTH-1:0] W,           // Weight input
-    input wire logic I_EN,                         // Activation register enable
-    input wire logic W_EN,                         // Weight register enable
 
     // Operation control
     input wire logic mux_sel,                      // 0: Multiply-Accumulate, 1: Accumulate C
     input wire logic [PSUM_WIDTH-1:0] P_in,        // External partial sum input
-    input wire logic P_EN,                         // Partial sum register enable
+    input wire logic PE_EN,                        // PE enable
     input wire logic P_out_flush,                  // Flush P reg
 
     // Accumulation output
@@ -27,9 +25,8 @@ module PE #(
     wire logic is_eqz = (~|I) | (~|W);
 
     // Enable I, W, P registers when explicitly enabled and when there is no zero 
-    wire logic i_en = ~is_eqz & I_EN;
-    wire logic w_en = ~is_eqz & W_EN;
-    wire logic p_en = P_EN & (mux_sel | ~p_r2);     // zero_gating only works with mode 0
+    wire logic iw_en = ~is_eqz & PE_EN;
+    wire logic p_en = PE_EN & (mux_sel | ~p_r2);     // zero_gating only works with mode 0
 
     // Flush P reg
     wire logic rst_p = P_out_flush | ~rst_n;
@@ -115,16 +112,16 @@ module PE #(
 
         // Clock enables
         .CEA1(1'b0),
-        .CEA2(i_en),
+        .CEA2(iw_en),
         .CEB1(1'b0),
-        .CEB2(w_en),
-        .CEALUMODE(1'b1),
-        .CEINMODE(1'b1),
-        .CEC(1'b1),
+        .CEB2(iw_en),
+        .CEALUMODE(PE_EN),
+        .CEINMODE(PE_EN),
+        .CEC(1'b0),
         .CECARRYIN(1'b0),
-        .CECTRL(1'b1),
+        .CECTRL(PE_EN),
         .CED(1'b0),
-        .CEM(1'b1),
+        .CEM(PE_EN),
         .CEP(p_en),
 
         // Active-high DSP reset signals
