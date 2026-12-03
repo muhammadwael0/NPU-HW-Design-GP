@@ -45,7 +45,7 @@ module PE_LINE #(
 
                 .mux_sel(mux_sel),
                 .P_in(bias_in),
-                .PE_EN(P_EN[i]),
+                .PE_EN(PE_EN[i]),
                 .P_out_flush(swap_flush),
 
                 .P_out(p_out[i])

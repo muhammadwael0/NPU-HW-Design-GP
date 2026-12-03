@@ -1,17 +1,17 @@
 
 module BRAM_WRAPPER #(
-    parameter ADDR_WIDTH  = 10,                             // Address width
-    parameter DATA_WIDTH  = 8,                              // Data width
+    parameter ADDR_WIDTH  = 10,                                 // Address width
+    parameter DATA_WIDTH  = 8,                                  // Data width
 
-    parameter MEMORY_SIZE = (2**ADDR_WIDTH) * DATA_WIDTH    // Total memory capacity in bits
+    localparam MEMORY_SIZE = (2**ADDR_WIDTH) * DATA_WIDTH       // Total memory capacity in bits
 )(
     // Clock and reset
-    input wire logic clk,                                   // Rising-edge clock
-    input wire logic rst_n,                                 // Active-low synchronous reset
+    input wire logic clk,                                       // Rising-edge clock
+    input wire logic rst_n,                                     // Active-low synchronous reset
 
     // Memory control
-    input wire logic en,                                    // Memory access enable
-    input wire logic we,                                    // Write enable
+    input wire logic en,                                        // Memory access enable
+    input wire logic we,                                        // Write enable
 
     // Memory address
     input wire logic [ADDR_WIDTH-1:0] addr,

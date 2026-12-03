@@ -38,7 +38,7 @@ module single_buffer #(
 
             BRAM_WRAPPER #(
                 .ADDR_WIDTH  (ADDR_WIDTH),
-                .DATA_WIDTH  (DATA_WIDTH),
+                .DATA_WIDTH  (DATA_WIDTH)
             ) bram_inst (
                 .clk   (clk),
                 .rst_n (rst_n),

@@ -11,7 +11,7 @@ module MUX_N_to_1 #(
     input wire logic [SEL_WIDTH-1:0] sel,
 
     // MUX output
-    output wire logic [DATA_WIDTH-1:0] data_out
+    output logic [DATA_WIDTH-1:0] data_out
 );
 
     always_comb begin
