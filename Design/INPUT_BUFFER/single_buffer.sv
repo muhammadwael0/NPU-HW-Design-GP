@@ -1,45 +1,72 @@
 
 module single_buffer #(
-    parameter INOUT_NUM  = 14,                                                                                           
-    parameter BANKS_NUM  = 15,                                           
-    parameter DATA_WIDTH = 8,       // Data width of each memory location
-    parameter ADDR_WIDTH = 12,      // Address bus width
+    parameter INOUT_NUM  = 14,                                          // Number of read output ports
+    parameter BANKS_NUM  = 15,                                          // Number of memory banks
+    parameter DATA_WIDTH = 8,                                           // Data width per memory word
+    parameter ADDR_WIDTH = 12,                                          // Address width per bank
 
-    parameter MEMORY_DEPTH = (1 << ADDR_WIDTH) * DATA_WIDTH,
-    localparam SEL_WIDTH = $clog2(BANKS_NUM)
-
+    localparam SEL_WIDTH = (BANKS_NUM > 1) ? $clog2(BANKS_NUM) : 1      // Bank selection width
 )(
-    input wire logic clk,
-    input wire logic en,             
-    input wire logic we,
+    // Clock and reset
+    input  wire logic clk,                                              // Rising-edge clock
+    input  wire logic rst_n,                                            // Active-low synchronous reset
 
-    input wire logic [ADDR_WIDTH-1:0] addr [0:BANKS_NUM-1],
+    // Memory bank control
+    input  wire logic en [0:BANKS_NUM-1],                               // Bank enable
+    input  wire logic we [0:BANKS_NUM-1],                               // Bank write enable
 
-    input wire logic [DATA_WIDTH-1:0] data_in [0:INOUT_NUM-1],
-    input wire logic [DATA_WIDTH-1:0] sel [0:INOUT_NUM-1],
+    // Memory bank addresses
+    input  wire logic [ADDR_WIDTH-1:0] addr [0:BANKS_NUM-1],
 
+    // Memory bank input data
+    input  wire logic [DATA_WIDTH-1:0] data_in [0:BANKS_NUM-1],
+
+    // Read bank selection for each output port
+    input  wire logic [SEL_WIDTH-1:0] read_sel [0:INOUT_NUM-1],
+
+    // Read data outputs
     output wire logic [DATA_WIDTH-1:0] data_out [0:INOUT_NUM-1]
 );
 
-    genvar i;
+    // Outputs of all memory banks
+    wire logic [DATA_WIDTH-1:0] bram_dout [0:BANKS_NUM-1];
 
+    // Memory banks
+    genvar bank_idx;
     generate
-        for (i = 0; i < INOUT_NUM; i++) begin : MUX_GEN
-            MUX_N_to_1 #(
-                .NUM_INPUTS(BANKS_NUM),
-                .DATA_WIDTH(DATA_WIDTH)
-            ) mux_inst (
-                .data_in(),
-                .sel(),
-                .data_out()
-            )
+        for (bank_idx = 0; bank_idx < BANKS_NUM; bank_idx++) begin : BRAM_GEN
+
+            BRAM_WRAPPER #(
+                .ADDR_WIDTH  (ADDR_WIDTH),
+                .DATA_WIDTH  (DATA_WIDTH),
+            ) bram_inst (
+                .clk   (clk),
+                .rst_n (rst_n),
+
+                .en    (en[bank_idx]),
+                .we    (we[bank_idx]),
+
+                .addr  (addr[bank_idx]),
+                .din   (data_in[bank_idx]),
+                .dout  (bram_dout[bank_idx])
+            );
         end
     endgenerate
 
-
+    // Read multiplexers
+    genvar mux_idx;
     generate
-        for (i = 0; i < M; i++) begin : BRAM_GEN
+        for (mux_idx = 0; mux_idx < INOUT_NUM; mux_idx++) begin : MUX_GEN
 
+            MUX_N_to_1 #(
+                .NUM_INPUTS (BANKS_NUM),
+                .DATA_WIDTH (DATA_WIDTH)
+            ) mux_inst (
+                .data_in  (bram_dout),
+                .sel      (read_sel[mux_idx]),
+                .data_out (data_out[mux_idx])
+            );
+        end
     endgenerate
 
 endmodule
