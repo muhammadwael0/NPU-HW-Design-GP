@@ -1,8 +1,8 @@
 
 module MUX_N_to_1 #(
-    parameter NUM_INPUTS = 15,                  // Number of MUX inputs
-    parameter DATA_WIDTH = 8,                   // Width of each input
-    parameter SEL_WIDTH = $clog2(NUM_INPUTS)    // Selector Width
+    parameter NUM_INPUTS = 15,                                          // Number of MUX inputs
+    parameter DATA_WIDTH = 8,                                           // Width of each input
+    parameter SEL_WIDTH = (NUM_INPUTS > 1) ? $clog2(NUM_INPUTS) : 1     // Selector Width
 )(
     // MUX inputs
     input wire logic [DATA_WIDTH-1:0] data_in [0:NUM_INPUTS-1],

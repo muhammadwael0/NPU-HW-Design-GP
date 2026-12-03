@@ -3,7 +3,6 @@ module BRAM_WRAPPER #(
     parameter ADDR_WIDTH  = 10,                             // Address width
     parameter DATA_WIDTH  = 8,                              // Data width
 
-    
     parameter MEMORY_SIZE = (2**ADDR_WIDTH) * DATA_WIDTH    // Total memory capacity in bits
 )(
     // Clock and reset

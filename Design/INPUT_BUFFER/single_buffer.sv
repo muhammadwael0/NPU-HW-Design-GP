@@ -3,7 +3,7 @@ module single_buffer #(
     parameter INOUT_NUM  = 14,                                          // Number of read output ports
     parameter BANKS_NUM  = 15,                                          // Number of memory banks
     parameter DATA_WIDTH = 8,                                           // Data width per memory word
-    parameter ADDR_WIDTH = 12,                                          // Address width per bank
+    parameter ADDR_WIDTH = 10,                                          // Address width per bank
 
     localparam SEL_WIDTH = (BANKS_NUM > 1) ? $clog2(BANKS_NUM) : 1      // Bank selection width
 )(
