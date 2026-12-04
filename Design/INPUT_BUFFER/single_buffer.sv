@@ -36,7 +36,7 @@ module single_buffer #(
     generate
         for (bank_idx = 0; bank_idx < BANKS_NUM; bank_idx++) begin : BRAM_GEN
 
-            BRAM_WRAPPER #(
+            SBRAM #(
                 .ADDR_WIDTH  (ADDR_WIDTH),
                 .DATA_WIDTH  (DATA_WIDTH)
             ) bram_inst (
